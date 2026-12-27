@@ -1,7 +1,7 @@
 # WebxOS /etc/profile
 export PATH=/usr/bin:/usr/sbin:/bin:/sbin
 export HOME=/root
-export PS1='\u@webxos:\w# '
+export PS1='\u@@@HOSTNAME@@:\w# '
 export TERM=linux
 alias ll='ls -la'
 alias la='ls -A'

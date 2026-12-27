@@ -2,22 +2,22 @@
 .PHONY: build clean
 
 ISO_STAGE := $(ROOT)/iso
-ISO_OUT := $(OUT)/webxos.iso
+ISO_OUT := $(ISO_OUT)
 
-build: kernel rootfs
+build:
 	@echo "Building WebxOS ISO image"
 	rm -rf $(ISO_STAGE)
 	mkdir -p $(ISO_STAGE)/boot/grub
 
-	# Copy kernel
-	cp $(OUT)/bzImage $(ISO_STAGE)/boot/bzImage 2>/dev/null || \
-	cp $(KERNEL_SRC)/arch/x86/boot/bzImage $(ISO_STAGE)/boot/bzImage
+	# Copy kernel image
+	cp $(OUT)/bzImage $(ISO_STAGE)/boot/bzImage
 
-	# Build initrd from rootfs
+	# Build initrd from installed rootfs
 	cd $(ROOTFS) && find . | cpio -o -H newc | gzip > $(ISO_STAGE)/boot/initrd.img
 
-	# Copy grub config
-	cp $(ROOT)/boot/grub/grub.cfg $(ISO_STAGE)/boot/grub/grub.cfg
+	# Copy grub config with substituted values
+	sed -e "s/@@INIT_TTY@@/$(INIT_TTY)/g" \
+	    $(ROOT)/boot/grub/grub.cfg > $(ISO_STAGE)/boot/grub/grub.cfg
 
 	# Build ISO with grub-mkrescue (fallback to xorriso)
 	if command -v grub-mkrescue >/dev/null 2>&1; then \

@@ -35,9 +35,11 @@ $(SRC)/.busybox-downloaded: | $(SRC)
 
 kernel: download
 	$(MAKE) -C kernel build
+	$(MAKE) -C kernel install
 
 rootfs: download
 	$(MAKE) -C rootfs build
+	$(MAKE) -C rootfs install
 
 iso: kernel rootfs
 	$(MAKE) -C iso build

@@ -11,7 +11,7 @@ mount -t devpts devpts /dev/pts 2>/dev/null || true
 mkdir -p /run
 
 # Set hostname
-hostname webxos
+hostname @@HOSTNAME@@
 
 # Mount root filesystem read-write if possible
 mount -o remount,rw / 2>/dev/null || true
@@ -24,16 +24,20 @@ klogd 2>/dev/null || true
 ifconfig lo up 2>/dev/null || ip link set lo up 2>/dev/null || true
 
 # Start network (DHCP if available)
-udhcpc -i eth0 -b 2>/dev/null || true
+udhcpc -i @@DHCP_INTERFACE@@ -b 2>/dev/null || true
 
 # Set console font/keymap if available
 loadkeys us 2>/dev/null || true
 
+# Initialize framebuffer console
+modprobe fbcon 2>/dev/null || true
+modprobe $(cat /proc/fb 2>/dev/null | head -1 | cut -d' ' -f1) 2>/dev/null || true
+
 # Start web session manager
 /etc/init.d/webxos-start 2>/dev/null || true
 
-# Drop to shell on tty1
-setsid sh -c 'exec sh < /dev/tty1 > /dev/tty1 2>&1' &
+# Drop to shell on @@INIT_TTY@@
+setsid sh -c 'exec sh < /dev/@@INIT_TTY@@ > /dev/@@INIT_TTY@@ 2>&1' &
 
 # Wait for child processes
 while true; do

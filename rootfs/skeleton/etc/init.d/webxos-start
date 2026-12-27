@@ -5,18 +5,18 @@ export PATH
 
 # Wait for network
 for i in 1 2 3 4 5; do
-  ip link show eth0 2>/dev/null | grep -q "state UP" && break
+  ip link show @@DHCP_INTERFACE@@ 2>/dev/null | grep -q "state UP" && break
   sleep 1
 done
 
-# Launch Chromium-based web shell in kiosk mode on tty2
-# Falls back to a lightweight webkit browser if chromium is unavailable
-if [ -x /usr/bin/chromium ]; then
-  setsid chromium --kiosk --no-sandbox --disable-gpu --app=https://webxos.local \
-    < /dev/tty2 > /dev/tty2 2>&1 &
-elif [ -x /usr/bin/minibrowser ]; then
-  setsid minibrowser https://webxos.local < /dev/tty2 > /dev/tty2 2>&1 &
+# Launch web browser in kiosk mode on @@WEB_TTY@@
+# Falls back to a lightweight browser if the primary is unavailable
+if [ -x /usr/bin/@@BROWSER@@ ]; then
+  setsid @@BROWSER@@ @@BROWSER_ARGS@@ \
+    < /dev/@@WEB_TTY@@ > /dev/@@WEB_TTY@@ 2>&1 &
+elif [ -x /usr/bin/@@BROWSER_FALLBACK@@ ]; then
+  setsid @@BROWSER_FALLBACK@@ @@WEB_URL@@ < /dev/@@WEB_TTY@@ > /dev/@@WEB_TTY@@ 2>&1 &
 else
-  echo "WebxOS: no web browser installed, falling back to shell" > /dev/tty2
-  setsid sh < /dev/tty2 > /dev/tty2 2>&1 &
+  echo "WebxOS: no web browser installed, falling back to shell" > /dev/@@WEB_TTY@@
+  setsid sh < /dev/@@WEB_TTY@@ > /dev/@@WEB_TTY@@ 2>&1 &
 fi
